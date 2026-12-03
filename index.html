@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { margin: 0; overflow: hidden; background: #87CEEB; font-family: Arial; touch-action: manipulation; }
+#game { width: 100vw; height: 100vh; position: relative; }
+#character { width: 50px; height: 50px; background: #FF4500; position: absolute; bottom: 0; left: 50px; border-radius: 5px; }
+.obstacle { width: 40px; height: 40px; background: #8B4513; position: absolute; bottom: 0; }
+.coin { width: 30px; height: 30px; background: #FFD700; position: absolute; border-radius: 50%; bottom: 50px; }
+#score { position: absolute; top: 10px; left: 10px; font-size: 24px; color: #000; font-weight: bold; }
+.jump { animation: jumpAnim 0.5s linear; }
+@keyframes jumpAnim { 0% { bottom: 0; } 50% { bottom: 150px; } 100% { bottom: 0; } }
+@keyframes move { 0% { right: -50px; } 100% { right: 100vw; } }
+</style>
+</head>
+<body>
+<div id="game">
+<div id="score">Score: 0</div>
+<div id="character"></div>
+</div>
+<script>
+const character = document.getElementById('character');
+const game = document.getElementById('game');
+const scoreElement = document.getElementById('score');
+let score = 0;
+let isGameOver = false;
+
+function triggerJump() {
+  if (!character.classList.contains('jump') && !isGameOver) {
+    character.classList.add('jump');
+    setTimeout(() => character.classList.remove('jump'), 500);
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') triggerJump();
+});
+
+document.addEventListener('pointerdown', () => {
+  triggerJump();
+});
+
+function createObstacle() {
+  if (isGameOver) return;
+  const obstacle = document.createElement('div');
+  obstacle.classList.add('obstacle');
+  obstacle.style.animation = 'move 2s linear infinite';
+  game.appendChild(obstacle);
+
+  const coin = document.createElement('div');
+  coin.classList.add('coin');
+  coin.style.animation = 'move 2s linear infinite';
+  coin.style.bottom = Math.floor(Math.random() * 100 + 50) + 'px';
+  game.appendChild(coin);
+
+  let checkCollision = setInterval(() => {
+    let charBottom = parseInt(window.getComputedStyle(character).getPropertyValue('bottom'));
+    let obsRight = parseInt(window.getComputedStyle(obstacle).getPropertyValue('right'));
+    let coinRight = parseInt(window.getComputedStyle(coin).getPropertyValue('right'));
+
+    if (obsRight > window.innerWidth - 100 && obsRight < window.innerWidth - 50 && charBottom < 40) {
+      isGameOver = true;
+      clearInterval(checkCollision);
+      alert('Game Over! Final Score: ' + score);
+      location.reload();
+    }
+
+    if (coinRight > window.innerWidth - 80 && coinRight < window.innerWidth - 50 && charBottom > 30 && charBottom < 110) {
+      score += 10;
+      scoreElement.innerText = 'Score: ' + score;
+      coin.remove();
+    }
+  }, 50);
+
+  setTimeout(() => {
+    obstacle.remove();
+    if (coin.parentNode) coin.remove();
+    clearInterval(checkCollision);
+  }, 2000);
+
+  if (!isGameOver) setTimeout(createObstacle, Math.random() * 1500 + 1200);
+}
+
+createObstacle();
+</script>
+</body>
+</html>
